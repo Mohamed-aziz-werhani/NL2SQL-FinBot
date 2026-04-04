@@ -54,7 +54,7 @@ async handleWhatsapp(num:string,message:string) {
         },
         {
           headers: {
-            'Authorization': `Bearer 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`,
+            'Authorization': `Bearer ${process.env.OPEN_ROUTER_TOKEN}`,
             'Content-Type': 'application/json',
             'HTTP-Referer': 'http://localhost:3000', // optionnel, mais recommandé
             'X-Title': 'MyApp', 
