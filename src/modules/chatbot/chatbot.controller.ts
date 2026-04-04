@@ -27,9 +27,12 @@ async testOpenRouter(@Body('prompt') prompt: string){
 try{
 const response= await this.chatBotService.getText2Sql(prompt);
 console.log(response?.choices?.[0]?.message?.content);
-return response?.choices?.[0]?.message?.content;
+const req= response?.choices?.[0]?.message?.content;
+const res=await this.chatBotService.getjsonTosql(req);
+return res;
 }catch(err){
   return err;
 }
 }
+
 } 

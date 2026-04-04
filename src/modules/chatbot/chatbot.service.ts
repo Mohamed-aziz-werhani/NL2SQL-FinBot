@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Twilio } from 'twilio';
 import axios from 'axios';
 import { schemaPromptJson } from 'src/common/schema.prompt';
+import { DataSource } from 'typeorm';
 
 @Injectable()
 export class ChatBotService {
@@ -9,7 +10,7 @@ export class ChatBotService {
  private client: Twilio;
  private readonly API_URL = 'https://openrouter.ai/api/v1/chat/completions';
 
-  constructor() {
+  constructor(private dataSource: DataSource) {
     this.client = new Twilio(
       process.env.TWILIO_ACCOUNT_SID,
       process.env.TWILIO_AUTH_TOKEN
@@ -39,8 +40,9 @@ async handleWhatsapp(num:string,message:string) {
   }
 
    async getText2Sql(prompt:string){
-    const details: string = `Génère uniquement une requête SQL MySQL. QUESTION UTILISATEUR : ${prompt}. SCHEMA DE LA BASE DE DONNÉES : ${JSON.stringify(schemaPromptJson, null, 2)}. Utilise uniquement les tables et colonnes du schéma, respecte les relations, utilise JOIN si nécessaire. La requête doit être valide en MySQL. Ne retourne aucun texte, aucune explication, aucun commentaire, aucun markdown ou balise. Retourne uniquement une seule requête SQL au format : SELECT ... FROM ... JOIN ... WHERE ...;`;
       try {
+        if(!prompt) throw new Error("le prompt n'est pas encore define!")
+           const details: string = `Génère uniquement une requête SQL MySQL. QUESTION UTILISATEUR : ${prompt}. SCHEMA DE LA BASE DE DONNÉES : ${JSON.stringify(schemaPromptJson, null, 2)}. Utilise uniquement les tables et colonnes du schéma, respecte les relations, utilise JOIN si nécessaire. La requête doit être valide en MySQL. Ne retourne aucun texte, aucune explication, aucun commentaire, aucun markdown ou balise. Retourne uniquement une seule requête SQL au format : SELECT ... FROM ... JOIN ... WHERE ...;`;
       const response = await axios.post(
         this.API_URL,
         {
@@ -52,7 +54,7 @@ async handleWhatsapp(num:string,message:string) {
         },
         {
           headers: {
-            'Authorization': `Bearer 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`,
+            'Authorization': `Bearer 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`,
             'Content-Type': 'application/json',
             'HTTP-Referer': 'http://localhost:3000', // optionnel, mais recommandé
             'X-Title': 'MyApp', 
@@ -72,4 +74,18 @@ async handleWhatsapp(num:string,message:string) {
     }
   }
   //sql2Text * insere la reponse dans twilio .
+
+  async getjsonTosql(req:string){
+    try{
+     if(req?.length==0) throw new Error("la traduction des requete ne fonctione plus")
+      const res=this.dataSource.query(req);
+     if(!res) throw new Error("il n'y a pas des reponses pour ce question ")
+      //if(!res) return "il n'y a pas des reponses pour ce question "
+   return res;
+    }catch(err){
+  throw err;
+    }
+
+
+  }
 }
