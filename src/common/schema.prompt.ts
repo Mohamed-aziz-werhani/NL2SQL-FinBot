@@ -1,90 +1,63 @@
 export const schemaPromptJson={
   "Company": {
-    "fields": {
+      "id":"string",
       "nom": "string",
-      "siret": "string (unique)",
+      "siret": "string",
       "secteur": "string",
       "pays": "string"
-    },
-    "relations": {
-      "1->*": ["Agence", "Employe"]
-    }
   },
-
   "Agence": {
-    "fields": {
+    
+      "id":"string",
       "nom": "string",
       "ville": "string",
-      "adresse": "string"
+      "adresse": "string",
+      "companyId":"string"
     },
-    "relations": {
-      "*->1": "Company",
-      "1->*": "Service"
-    }
-  },
-
   "Service": {
-    "fields": {
+     "id":"string",
       "nom": "string",
-      "code": "string"
-    },
-    "relations": {
-      "*->1": "Agence",
-      "1->*": ["Account", "Budget"]
-    }
+      "code": "string",
+      "agenceId":"string"
   },
-
-  "Account": {
-    "fields": {
+  "compte": {
+    "id":"string",
       "numero": "string (unique)",
       "intitule": "string",
       "solde": "decimal(15,2)",
       "devise": "string",
-      "type": "string"
-    },
-    "relations": {
-      "*->1": "Service",
-      "1->*": "Transaction"
-    }
+      "type": "string",
+      "serviceId":"string"
   },
 
-  "Budget": {
-    "fields": {
+  "budget": {
+       "id":"string",
       "montant_alloue": "decimal(15,2)",
       "montant_utilise": "decimal(15,2)",
       "annee": "number",
-      "periode": "string"
-    },
-    "relations": {
-      "*->1": "Service"
-    }
+      "periode": "string",
+      "compteId":"string"
   },
 
   "Employe": {
-    "fields": {
+       "id":"string",
       "nom": "string",
       "prenom": "string",
       "telephone": "string (unique)",
       "email": "string (unique)",
       "poste": "string",
-      "role": "enum"
-    },
-    "relations": {
-      "*->1": "Company",
-      "1->*": "Transaction"
-    }
+      "role": "string",
+      "companyId":"string"
   },
 
   "Transaction": {
-    "fields": {
+       "id":"string",
       "montant": "decimal(15,2)",
       "type": "enum",
       "categorie": "string",
       "description": "string",
-      "date_operation": "date"
-    },
-    "relations": {
-      "*->1": ["Account", "Employe"]
-    }
+      "date_operation": "date",
+       "compteId":"string",
+       "creePar":"string"  //creePar c'est comme employeId//
   }
 }

@@ -3,6 +3,7 @@ import { Twilio } from 'twilio';
 import axios from 'axios';
 import { schemaPromptJson } from 'src/common/schema.prompt';
 import { DataSource } from 'typeorm';
+import { ChatResp, IResponse } from 'src/common/response.interface';
 
 @Injectable()
 export class ChatBotService {
@@ -26,7 +27,9 @@ async handleWhatsapp(num:string,message:string) {
    const mesI= await this.client?.messages?.create({
       from: 'whatsapp:+14155238886', // numéro Twilio
       to: num,
-      body: `Vous avez envoyé: ${message} `
+      body: `${message}`
+
+
     });
    return mesI;
     }catch(err){
@@ -39,10 +42,9 @@ async handleWhatsapp(num:string,message:string) {
     res.status(200).send('OK');*/
   }
 
-   async getText2Sql(prompt:string){
-      try {
-        if(!prompt) throw new Error("le prompt n'est pas encore define!")
-           const details: string = `Génère uniquement une requête SQL MySQL. QUESTION UTILISATEUR : ${prompt}. SCHEMA DE LA BASE DE DONNÉES : ${JSON.stringify(schemaPromptJson, null, 2)}. Utilise uniquement les tables et colonnes du schéma, respecte les relations, utilise JOIN si nécessaire. La requête doit être valide en MySQL. Ne retourne aucun texte, aucune explication, aucun commentaire, aucun markdown ou balise. Retourne uniquement une seule requête SQL au format : SELECT ... FROM ... JOIN ... WHERE ...;`;
+  async aIgenreate(details:string)
+  {
+     try {
       const response = await axios.post(
         this.API_URL,
         {
@@ -73,19 +75,62 @@ async handleWhatsapp(num:string,message:string) {
       throw new Error('Erreur lors de la génération AI');
     }
   }
+  
+
+   async getText2Sql(prompt:string){
+      try {
+        if(!prompt) throw new Error("le prompt n'est pas encore define!")
+           const details: string = `Génère uniquement une requête SQL MySQL. QUESTION UTILISATEUR : ${prompt}. SCHEMA DE LA BASE DE DONNÉES : ${JSON.stringify(schemaPromptJson, null, 2)}. Utilise uniquement les tables et colonnes du schéma, respecte les relations, utilise JOIN si nécessaire. La requête doit être valide en MySQL. Ne retourne aucun texte, aucune explication, aucun commentaire, aucun markdown ou balise. Retourne uniquement une seule requête SQL au format : SELECT ... FROM ... JOIN ... WHERE ...;`;
+          const res=await this.aIgenreate(details);
+          if(!res) throw new Error("il y a une erreur sur le traduction de prompt en sql")
+          return res;
+       
+    } catch (error) {
+     throw error;
+    }
+  }
   //sql2Text * insere la reponse dans twilio .
 
-  async getjsonTosql(req:string){
+  async getjsonTosql(req:string):Promise<ChatResp>{
     try{
      if(req?.length==0) throw new Error("la traduction des requete ne fonctione plus")
-      const res=this.dataSource.query(req);
-     if(!res) throw new Error("il n'y a pas des reponses pour ce question ")
+      const res:any[]=await this.dataSource.query(req);
+     if(res?.length==0||!res) {return {
+    data:"il n'y a pas des reponses pour ce question *",
+    code:0
+   }
+  }else{
+     return {
+    data:res,
+    code:1
+   }
+  
+  }
+
       //if(!res) return "il n'y a pas des reponses pour ce question "
-   return res;
+   
+    }catch(err){
+      throw err;
+    }
+  }
+
+  async getResToJson(question:string,jsonRes:any[])
+  {
+    try{
+  const promptToText = `
+Question: ${question}, Données:${JSON.stringify(jsonRes)} , reformuler une réponse en français de manière claire et naturelle.
+- 1 résultat → phrase simple
+- plusieurs → liste ou résumé
+- aucun → "Aucun résultat trouvé"
+Ne parle pas de JSON, SQL ou base de données.
+`;
+//toujours
+const res=await this.aIgenreate(promptToText);
+if(!res) throw new Error("il n'y a pas des reponses pour ce question *")
+  return res;
+
     }catch(err){
   throw err;
     }
-
-
   }
 }

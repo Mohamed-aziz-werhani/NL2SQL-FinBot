@@ -22,4 +22,7 @@ export enum RoleEmploye {
   MANAGER = 'manager',
   ADMIN = 'admin',
 }
-
+export interface ChatResp {
+    data:any;
+    code:number;
+  }

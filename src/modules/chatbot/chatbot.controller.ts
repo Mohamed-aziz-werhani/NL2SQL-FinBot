@@ -13,7 +13,20 @@ constructor(private readonly chatBotService:ChatBotService) {}
   try{
   const num=req?.body?.From;
   const message=req?.body?.Body;
-  const test=await this.chatBotService.handleWhatsapp(num,message);
+ 
+  //
+  const response= await this.chatBotService.getText2Sql(message);
+console.log(response?.choices?.[0]?.message?.content);
+const req1= response?.choices?.[0]?.message?.content;
+const res=await this.chatBotService.getjsonTosql(req1);
+if(res?.code==0) {
+const test1=await this.chatBotService.handleWhatsapp(num,res?.data);
+ if(!test1) throw new Error("error in twilo");
+ return test1;
+}
+ const respFText=await this.chatBotService.getResToJson(message,res?.data);
+ //
+  const test=await this.chatBotService.handleWhatsapp(num,respFText?.choices?.[0]?.message?.content);
   if(!test) throw new Error("error in twilo");
   
   return test;
@@ -29,7 +42,9 @@ const response= await this.chatBotService.getText2Sql(prompt);
 console.log(response?.choices?.[0]?.message?.content);
 const req= response?.choices?.[0]?.message?.content;
 const res=await this.chatBotService.getjsonTosql(req);
-return res;
+if(res?.code==0) return res?.data
+ const respFText=await this.chatBotService.getResToJson(prompt,res?.data);
+ return respFText?.choices?.[0]?.message?.content;
 }catch(err){
   return err;
 }
