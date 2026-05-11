@@ -1,16 +1,11 @@
-import {
-    Column,
-    OneToMany,
-    ManyToOne,
-    Entity,
-   
-} from 'typeorm';
-
+import { Column, Entity, ManyToOne, OneToMany } from 'typeorm';
 import { BaseEntity } from './base.entity';
-
-import { RoleEmploye } from 'src/common/response.interface';
+import { RoleEmploye } from '../common/response.interface';
 import { CompanyEntity } from './company.entity';
 import { TransactionEntity } from './transaction.entity';
+import { TransfertInterneEntity } from './transfert.entity';
+import { ProjetEntity } from './projet.entity';
+import { FactureEntity } from './facture.entity';
 
 @Entity('employe')
 export class EmployeEntity extends BaseEntity {
@@ -20,6 +15,7 @@ export class EmployeEntity extends BaseEntity {
   @Column()
   prenom: string;
 
+  // Utilisé comme identifiant pour l'auth WhatsApp (numéro ↔ rôle)
   @Column({ unique: true })
   telephone: string;
 
@@ -36,13 +32,18 @@ export class EmployeEntity extends BaseEntity {
   })
   role: RoleEmploye;
 
-  @ManyToOne(() => CompanyEntity, e => e.employes)
+  @ManyToOne(() => CompanyEntity, (c) => c.employes)
   company: CompanyEntity;
 
-  @OneToMany(() => TransactionEntity, t => t.creePar)
+  @OneToMany(() => TransactionEntity, (t) => t.creePar)
   transactions: TransactionEntity[];
-/* 
 
-   */
- 
+  @OneToMany(() => TransfertInterneEntity, (t) => t.initiePar)
+  transferts: TransfertInterneEntity[];
+
+  @OneToMany(() => ProjetEntity, (p) => p.responsable)
+  projets: ProjetEntity[];
+
+  @OneToMany(() => FactureEntity, (f) => f.creePar)
+  factures: FactureEntity[];
 }

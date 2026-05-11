@@ -14,7 +14,8 @@ export const ConnectionConfiguration: TypeOrmModuleAsyncOptions = {
             password: process.env.DB_PASSWORD,//
             database: process.env.DB_NAME,
             autoLoadEntities: true, 
-            synchronize: false,
+             synchronize: true,  // ✅ dev uniquement — crée/met à jour les tables
+           // logging: true,      // ✅ voir le SQL généré dans le terminal
         };
     }
 }; 

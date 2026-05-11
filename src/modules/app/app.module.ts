@@ -17,6 +17,10 @@ import { AgenceController } from '../agence/agence.controller';
 import { CompanyController } from '../company/company.controller';
 import { AgenceService } from '../agence/agence.service';
 import { CompanyService } from '../company/company.service';
+import { ClientEntity } from 'src/models/client.entity';
+import { ProjetEntity } from 'src/models/projet.entity';
+import { FactureEntity } from 'src/models/facture.entity';
+import { TransfertInterneEntity } from 'src/models/transfert.entity';
 
 
 @Module({
@@ -30,7 +34,11 @@ import { CompanyService } from '../company/company.service';
    TransactionEntity,
    ServicesEntity,
    CompanyEntity,
-   AgenceEntity
+   AgenceEntity,
+   ClientEntity,
+   ProjetEntity,
+   FactureEntity,
+   TransfertInterneEntity
     ]),
  
   ],

@@ -1,17 +1,7 @@
-
-import {
-    Column,
-    OneToMany,
-    ManyToOne,
-    Entity,
-   
-} from 'typeorm';
-
+import { Column, Entity, ManyToOne, OneToMany } from 'typeorm';
 import { BaseEntity } from './base.entity';
-import { AccountEntity } from './account.entity';
-import { BudgetEntity } from './budget.entity';
 import { AgenceEntity } from './agence.entity';
-
+import { AccountEntity } from './account.entity';
 
 @Entity('service')
 export class ServicesEntity extends BaseEntity {
@@ -21,14 +11,9 @@ export class ServicesEntity extends BaseEntity {
   @Column()
   code: string;
 
-  @ManyToOne(() => AgenceEntity, a => a.services)
-  agence: AgenceEntity; 
+  @ManyToOne(() => AgenceEntity, (a) => a.services)
+  agence: AgenceEntity;
 
-  @OneToMany(() => AccountEntity, c => c.service)
+  @OneToMany(() => AccountEntity, (c) => c.service)
   comptes: AccountEntity[];
- @OneToMany(() => BudgetEntity, b => b.service)
-  budgets: BudgetEntity[];
-  
-
- /* */ 
 }
