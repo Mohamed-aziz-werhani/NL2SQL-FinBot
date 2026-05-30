@@ -21,6 +21,7 @@ import { ClientEntity } from 'src/models/client.entity';
 import { ProjetEntity } from 'src/models/projet.entity';
 import { FactureEntity } from 'src/models/facture.entity';
 import { TransfertInterneEntity } from 'src/models/transfert.entity';
+import { AuditLogEntity } from 'src/models/audit-log.entity';
 
 
 @Module({
@@ -38,7 +39,8 @@ import { TransfertInterneEntity } from 'src/models/transfert.entity';
    ClientEntity,
    ProjetEntity,
    FactureEntity,
-   TransfertInterneEntity
+   TransfertInterneEntity,
+   AuditLogEntity
     ]),
  
   ],
