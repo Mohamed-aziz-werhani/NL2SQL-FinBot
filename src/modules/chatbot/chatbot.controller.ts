@@ -7,6 +7,9 @@ import { ChatBotService } from './chatbot.service';
 export class ChatBotController {
 
 constructor(private readonly chatBotService:ChatBotService) {} 
+/**/
+
+
 
   @Post()
   async handleWhatsapp(@Req() req:Request) {
@@ -17,18 +20,21 @@ constructor(private readonly chatBotService:ChatBotService) {}
   //validation 
 const employe = await this.chatBotService.findEmployeByPhone(num);
 
-    if (!employe) {
+    /*if (!employe) {
       await this.chatBotService.handleWhatsapp(
         num,
         `❌ Accès refusé. Votre numéro n'est pas enregistré.\nContactez votre administrateur.`
       );
       return;
-    }
+    }*/
 
   ///
   const response= await this.chatBotService.getText2Sql(message);
 console.log(response?.choices?.[0]?.message?.content);
 const req1= response?.choices?.[0]?.message?.content;
+
+
+
 const res=await this.chatBotService.getjsonTosql(req1);
 console.log("\ncode : "+res?.code+"\n");
 if(res?.code==0||res?.code==-1) {
@@ -47,6 +53,161 @@ const test1=await this.chatBotService.handleWhatsapp(num,res?.data);
   }
   }
 
+
+
+  @Post("/test")
+  async handleWhatsapp1(@Req() req: Request) {
+    try {
+
+      const num = req?.body?.From;
+      const message = req?.body?.Body?.trim();
+
+      // ==========================
+      // Vérification utilisateur
+      // ==========================
+      const employe = await this.chatBotService.findEmployeByPhone(num);
+
+    
+      /*if (!employe) {
+        await this.chatBotService.handleWhatsapp(
+          num,
+          `❌ Accès refusé. Votre numéro n'est pas enregistré.\nContactez votre administrateur.`
+        );
+        return;
+      }*/
+
+      // ==================================================
+      // ETAPE 1 : vérifier s'il y a une demande en attente
+      // ==================================================
+      const pendingSql = this.chatBotService.getPendingRequest(num);
+
+      if (pendingSql) {
+
+        const responseUser = message.toUpperCase();
+
+        // ------------------
+        // Confirmation OUI
+        // ------------------
+        if (responseUser === 'OUI') {
+
+          const result = await this.chatBotService.getjsonTosql(pendingSql);
+
+          this.chatBotService.removePendingRequest(num);
+
+          if (result.code === -1 || result.code === 0) {
+            await this.chatBotService.handleWhatsapp(
+              num,
+              result.data
+            );
+            return;
+          }
+
+          await this.chatBotService.handleWhatsapp(
+            num,
+            '✅ Opération confirmée et exécutée avec succès.'
+          );
+
+          return;
+        }
+
+        // ------------------
+        // Confirmation NON
+        // ------------------
+        if (responseUser === 'NON') {
+
+          this.chatBotService.removePendingRequest(num);
+
+          await this.chatBotService.handleWhatsapp(
+            num,
+            '❌ Opération annulée.'
+          );
+
+          return;
+        }
+
+        // ------------------
+        // Réponse invalide
+        // ------------------
+        await this.chatBotService.handleWhatsapp(
+          num,
+          '⚠️ Répondez uniquement par OUI ou NON.'
+        );
+
+        return;
+      }
+
+      // ==================================================
+      // ETAPE 2 : génération SQL
+      // ==================================================
+      const response = await this.chatBotService.getText2Sql(message);
+
+      const sql =
+        response?.choices?.[0]?.message?.content?.trim();
+
+      console.log(sql);
+
+      // ==================================================
+      // ETAPE 3 : INSERT / UPDATE / DELETE ?
+      // ==================================================
+      const needConfirmation =
+        this.chatBotService.isConfirmationRequest(sql);
+
+      if (needConfirmation) {
+
+        this.chatBotService.savePendingRequest(
+          num,
+          sql
+        );
+
+        await this.chatBotService.handleWhatsapp(
+          num,
+          `⚠️ Cette opération va modifier les données.\n\nRépondez OUI pour confirmer ou NON pour annuler.`
+        );
+
+        return;
+      }
+
+      // ==================================================
+      // ETAPE 4 : SELECT
+      // ==================================================
+      const res = await this.chatBotService.getjsonTosql(sql);
+
+      console.log('code : ', res?.code);
+
+      if (res?.code === 0 || res?.code === -1) {
+
+        await this.chatBotService.handleWhatsapp(
+          num,
+          res?.data
+        );
+
+        return;
+      }
+
+      const finalResponse =
+        await this.chatBotService.getResToJson(
+          message,
+          res?.data
+        );
+
+      await this.chatBotService.handleWhatsapp(
+        num,
+        finalResponse?.choices?.[0]?.message?.content
+      );
+
+      return;
+
+    } catch (err) {
+      throw err;
+    }
+  }
+
+
+
+
+
+
+
 @Get()
 async testOpenRouter(@Body('prompt') prompt: string){
 try{
@@ -61,5 +222,8 @@ if(res?.code==0) return res?.data
   return err;
 }
 }
+
+
+
 
 } 

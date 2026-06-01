@@ -206,6 +206,6 @@ export const schemaPromptJson = {
     // FKs
     compteSourceId: "string (FK → Compte.id)",
     compteDestinationId: "string (FK → Compte.id)",
-    initiePar: "string (FK → Employe.id)",
+    initiePar: "string (FK → Employe.id)", 
   },
 };

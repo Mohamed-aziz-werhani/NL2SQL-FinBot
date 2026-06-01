@@ -10,6 +10,7 @@ export class ChatBotService {
   
  private client: Twilio;
  private readonly API_URL = 'https://openrouter.ai/api/v1/chat/completions';
+ private pendingRequests = new Map<string, string>();
 
   constructor(private dataSource: DataSource) {
     this.client = new Twilio(
@@ -291,7 +292,14 @@ private async checkFinancialLogic(sql: string): Promise<string | null> {
   if (upper.includes('INTO `FACTURE`') || upper.includes('INTO FACTURE')) {
     const ht = this.extractNumber(resolvedSql, 'montant_ht');
     const ttc = this.extractNumber(resolvedSql, 'montant_ttc');
-    const tva = this.extractNumber(resolvedSql, 'taux_tva') ?? 20;
+    let tva = this.extractNumber(resolvedSql, 'taux_tva') ?? 20;
+
+    // Si l'IA génère 0.20, 0.055, etc.
+    if (tva > 0 && tva < 1) {
+  tva = tva * 100;
+   }
+  /**/
+
 
     if (ht !== null && ttc !== null) {
       const ttcAttendu = ht * (1 + tva / 100);
@@ -488,7 +496,7 @@ async getjsonTosql(req: string): Promise<ChatResp> {
 
     // 3. ✅ Mise à jour des soldes TOUJOURS après exécution réussie
     //    (peu importe si res est vide ou non — INSERT retourne toujours [])
-    await this.updateSoldeAfterExecution(req);
+   // await this.updateSoldeAfterExecution(req);
 
     // 4. Réponse
     const upper = req.trim().toUpperCase();
@@ -545,5 +553,35 @@ async findEmployeByPhone(phone: string) {
   );
   return employe ?? null;
 }
+
+
+//valdiation de confirmation
+
+
+
+   savePendingRequest(phone: string, sql: string) {
+  this.pendingRequests.set(phone, sql);
+   }
+
+  getPendingRequest(phone: string): string | null {
+  return this.pendingRequests.get(phone) || null;
+   }
+
+  removePendingRequest(phone: string) {
+  this.pendingRequests.delete(phone);
+   }
+
+   isConfirmationRequest(sql: string): boolean {
+
+  if (!sql) return false;
+
+  const upper = sql.trim().toUpperCase();
+
+  return (
+    upper.startsWith('INSERT') ||
+    upper.startsWith('UPDATE') ||
+    upper.startsWith('DELETE')
+  );
+   }
 
 }
